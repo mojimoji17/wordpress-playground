@@ -9,7 +9,7 @@ This directory contains an isolated WordPress Playground setup for exercising th
 3. Load `blueprint.json` from this directory (or paste its JSON).
 4. Wait for all steps to complete, then confirm the Bamero Child theme is active in **Appearance → Themes**.
 
-The Blueprint installs:
+The Blueprint currently targets PHP 8.4 (matching the Bamero staging runtime) and the latest Playground-supported WordPress release. It installs:
 - SQLite Database Integration for the browser-based WordPress database.
 - WooCommerce from the WordPress.org plugin directory.
 - The Bamero parent and child themes from the public `main` branch of `mojimoji17/Bamero`.
@@ -37,3 +37,7 @@ After launch, record actual results rather than assuming success:
 7. Record any failures caused by SQLite/Playground separately from theme defects.
 
 A successful Blueprint import is setup evidence only; it is not proof that all store flows pass.
+
+## Validation status
+
+The Blueprint JSON was parsed successfully and its step/resource shapes were checked against the official Blueprint schema. A live browser smoke run on 2026-12-09 did **not** pass: Playground returned a critical PHP error (`PHP.run()`, exit code 255); WooCommerce activation could not be confirmed, and neither Bamero theme was observed as installed. Do not treat this Blueprint as runtime-validated yet. The next diagnostic must isolate whether the failure occurs during SQLite/WooCommerce setup or theme installation before claiming a successful launch.
