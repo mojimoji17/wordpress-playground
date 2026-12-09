@@ -1,0 +1,75 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Bamero WooCommerce Test Environment",
+    "description": "Isolated Persian RTL test instance using the Bamero parent and child themes with WooCommerce.",
+    "author": "mojimoji17",
+    "categories": [
+      "woocommerce",
+      "rtl",
+      "testing"
+    ]
+  },
+  "landingPage": "/wp-admin/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "siteOptions": {
+    "blogname": "Bamero — محیط آزمایش",
+    "blogdescription": "محیط آزمایشی؛ فاقد داده و سفارش واقعی",
+    "WPLANG": "fa_IR",
+    "timezone_string": "Asia/Tehran",
+    "permalink_structure": "/%postname%/"
+  },
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "sqlite-database-integration"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "main",
+        "path": "wp-content/themes/bamero"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "main",
+        "path": "wp-content/themes/bamero-child"
+      },
+      "options": {
+        "activate": true
+      }
+    }
+  ]
+}
