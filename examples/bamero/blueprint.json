@@ -12,7 +12,7 @@
   },
   "landingPage": "/wp-admin/",
   "preferredVersions": {
-    "php": "8.3",
+    "php": "8.4",
     "wp": "latest"
   },
   "features": {
