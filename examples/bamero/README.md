@@ -1,43 +1,50 @@
 # Bamero Playground Blueprint
 
-This directory contains an isolated WordPress Playground setup for exercising the Bamero WooCommerce theme without changing the Bamero production repository or the WordPress.com staging site.
+Disposable WordPress Playground diagnostics for Bamero. These files do not connect to or modify Bamero production or WordPress.com staging.
 
-## Launch
+## Controlled isolation sequence
 
+Run the diagnostic Blueprints **one at a time**, in this order. Do not start the next stage until the current stage boots and its expected state is confirmed.
+
+| Stage | Blueprint | Expected state |
+|---|---|---|
+| 0 | [00-wordpress-core.json](diagnostics/00-wordpress-core.json) | WordPress admin opens; no extra plugins or themes |
+| 1 | [01-wordpress-sqlite.json](diagnostics/01-wordpress-sqlite.json) | Stage 0 plus SQLite Database Integration |
+| 2 | [02-wordpress-woocommerce.json](diagnostics/02-wordpress-woocommerce.json) | Stage 1 plus active WooCommerce |
+| 3 | [03-bamero-themes.json](diagnostics/03-bamero-themes.json) | Stage 2 plus Bamero parent and active child theme |
+
+For each stage:
 1. Open https://playground.wordpress.net/.
-2. Open the Blueprints menu/editor.
-3. Load `blueprint.json` from this directory (or paste its JSON).
-4. Wait for all steps to complete, then confirm the Bamero Child theme is active in **Appearance → Themes**.
+2. Load that stage's JSON through the Blueprints menu/editor.
+3. Wait for setup to finish.
+4. Verify the expected state in wp-admin before proceeding.
+5. Record the exact stage, visible error, and whether wp-admin loads.
 
-The Blueprint currently targets PHP 8.4 (matching the Bamero staging runtime) and the latest Playground-supported WordPress release. It installs:
-- SQLite Database Integration for the browser-based WordPress database.
-- WooCommerce from the WordPress.org plugin directory.
-- The Bamero parent and child themes from the public `main` branch of `mojimoji17/Bamero`.
-- Persian site locale (`WPLANG=fa_IR`) and Tehran timezone. If translations are not present in the fresh instance, install/update the Persian language pack from WordPress admin.
+The original combined setup remains at [blueprint.json](blueprint.json). Prefer the isolated stages for diagnosis because they identify which addition introduces a failure.
 
-## Scope and safety
+## Runtime configuration
 
-- This is a disposable browser-local test environment. It does not connect to or modify Production or the WordPress.com staging site.
-- No real customer data, payment credentials, API keys, or production orders are included.
-- Do not configure live payment gateways. Checkout tests must use offline/test methods only.
-- The theme source is pinned to Bamero commit `a3bc274199aae4b0277e474f290e044366668806`; changing the tested theme version requires an explicit reviewed update to both resource references.
-- Playground's SQLite-backed database is not equivalent to the production MySQL/MariaDB environment. WooCommerce features relying on database-specific behavior, scheduled/background processing, external callbacks, webhooks, and payment integrations require separate hosted-environment validation.
-- Browser storage may be cleared by the browser or device. Export/save the Playground site before closing if test state must be retained.
+- PHP 8.4; latest WordPress version supported by Playground.
+- Persian locale setting (`WPLANG=fa_IR`) and Tehran timezone.
+- Networking enabled for WordPress.org plugin and GitHub theme downloads.
+- Bamero themes are pinned to commit `a3bc274199aae4b0277e474f290e044366668806`, not a moving branch.
 
-## Initial verification
+## Safety and limits
 
-After launch, record actual results rather than assuming success:
+- Browser-local, disposable test environment. No production or staging credentials/data.
+- Never configure a live payment gateway; use offline/test methods only.
+- Playground's SQLite database is not equivalent to production MySQL/MariaDB. Database-specific behavior, scheduled/background processing, external callbacks, webhooks, and payment integrations need hosted-environment validation.
+- Browser storage may be cleared. Export/save the Playground site before closing if test state must be retained.
+- A successful import is setup evidence only, not proof that store flows pass.
 
-1. WordPress admin opens and the site locale is Persian.
-2. Bamero Child is active and Bamero is installed as its parent.
-3. WooCommerce is active and its setup pages are present.
-4. Front page, shop archive, product page, cart, checkout, and My Account render.
-5. RTL and layout are checked at 390px and desktop width.
-6. Add a clearly marked test product, add it to cart, and place an order using an offline test payment method.
-7. Record any failures caused by SQLite/Playground separately from theme defects.
+## Validation record
 
-A successful Blueprint import is setup evidence only; it is not proof that all store flows pass.
+A combined Blueprint browser smoke run on 2026-12-09 failed with a critical PHP error (`PHP.run()`, exit code 255). WooCommerce activation was not confirmed and neither Bamero theme was observed as installed. The error did not identify which setup step caused the failure.
 
-## Validation status
+The four isolated Blueprints were added to locate the failing layer. Their JSON content is generated as valid JSON, and the fields follow the Blueprint v1 structure previously checked against the official schema. **No successful runtime result is claimed for these new files.** Do not mark Playground or Bamero as runtime-validated until each stage is actually launched and verified.
 
-The Blueprint JSON was parsed successfully and its step/resource shapes were checked against the official Blueprint schema. A live browser smoke run on 2026-12-09 did **not** pass: Playground returned a critical PHP error (`PHP.run()`, exit code 255); WooCommerce activation could not be confirmed, and neither Bamero theme was observed as installed. Do not treat this Blueprint as runtime-validated yet. The next diagnostic must isolate whether the failure occurs during SQLite/WooCommerce setup or theme installation before claiming a successful launch.
+## Official references
+
+- Blueprint documentation: https://developer.wordpress.org/playground/blueprints/
+- Blueprint schema: https://playground.wordpress.net/blueprint-schema.json
+- SQLite Database Integration: https://wordpress.org/plugins/sqlite-database-integration/
