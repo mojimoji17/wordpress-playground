@@ -13,14 +13,14 @@ The Blueprint installs:
 - SQLite Database Integration for the browser-based WordPress database.
 - WooCommerce from the WordPress.org plugin directory.
 - The Bamero parent and child themes from the public `main` branch of `mojimoji17/Bamero`.
-- Persian site locale and Tehran timezone.
+- Persian site locale (`WPLANG=fa_IR`) and Tehran timezone. If translations are not present in the fresh instance, install/update the Persian language pack from WordPress admin.
 
 ## Scope and safety
 
 - This is a disposable browser-local test environment. It does not connect to or modify Production or the WordPress.com staging site.
 - No real customer data, payment credentials, API keys, or production orders are included.
 - Do not configure live payment gateways. Checkout tests must use offline/test methods only.
-- The theme source is fetched from the Bamero repository's `main` branch at launch time; this is convenient but not immutable. For repeatable release testing, pin both theme resources to a reviewed commit SHA or a tagged release.
+- The theme source is pinned to Bamero commit `a3bc274199aae4b0277e474f290e044366668806`; changing the tested theme version requires an explicit reviewed update to both resource references.
 - Playground's SQLite-backed database is not equivalent to the production MySQL/MariaDB environment. WooCommerce features relying on database-specific behavior, scheduled/background processing, external callbacks, webhooks, and payment integrations require separate hosted-environment validation.
 - Browser storage may be cleared by the browser or device. Export/save the Playground site before closing if test state must be retained.
 
