@@ -1,0 +1,29 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Bamero diagnostic — WordPress + SQLite",
+    "description": "Stage 1: WordPress with SQLite Database Integration only.",
+    "author": "mojimoji17",
+    "categories": [
+      "testing"
+    ]
+  },
+  "landingPage": "/wp-admin/",
+  "preferredVersions": {
+    "php": "8.4",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "siteOptions": {
+    "blogname": "Bamero Diagnostic 00",
+    "WPLANG": "fa_IR",
+    "timezone_string": "Asia/Tehran",
+    "permalink_structure": "/%postname%/"
+  },
+  "plugins": [
+    "sqlite-database-integration"
+  ]
+}
