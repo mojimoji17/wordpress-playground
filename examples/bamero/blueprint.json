@@ -62,10 +62,6 @@
       "options": {
         "activate": true
       }
-    },
-    {
-      "step": "setSiteLanguage",
-      "language": "fa_IR"
     }
   ],
   "plugins": [
