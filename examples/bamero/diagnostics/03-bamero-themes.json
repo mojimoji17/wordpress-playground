@@ -1,0 +1,67 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Bamero diagnostic — full theme stack",
+    "description": "Stage 3: add pinned Bamero parent and child themes after WordPress, SQLite and WooCommerce.",
+    "author": "mojimoji17",
+    "categories": [
+      "testing"
+    ]
+  },
+  "landingPage": "/wp-admin/",
+  "preferredVersions": {
+    "php": "8.4",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "siteOptions": {
+    "blogname": "Bamero Diagnostic 00",
+    "WPLANG": "fa_IR",
+    "timezone_string": "Asia/Tehran",
+    "permalink_structure": "/%postname%/"
+  },
+  "plugins": [
+    "sqlite-database-integration"
+  ],
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "a3bc274199aae4b0277e474f290e044366668806",
+        "refType": "commit",
+        "path": "wp-content/themes/bamero"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "a3bc274199aae4b0277e474f290e044366668806",
+        "refType": "commit",
+        "path": "wp-content/themes/bamero-child"
+      },
+      "options": {
+        "activate": true
+      }
+    }
+  ]
+}
