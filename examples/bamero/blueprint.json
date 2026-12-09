@@ -31,16 +31,6 @@
       "step": "installPlugin",
       "pluginData": {
         "resource": "wordpress.org/plugins",
-        "slug": "sqlite-database-integration"
-      },
-      "options": {
-        "activate": true
-      }
-    },
-    {
-      "step": "installPlugin",
-      "pluginData": {
-        "resource": "wordpress.org/plugins",
         "slug": "woocommerce"
       },
       "options": {
@@ -52,8 +42,9 @@
       "themeData": {
         "resource": "git:directory",
         "url": "https://github.com/mojimoji17/Bamero.git",
-        "ref": "main",
-        "path": "wp-content/themes/bamero"
+        "ref": "a3bc274199aae4b0277e474f290e044366668806",
+        "path": "wp-content/themes/bamero",
+        "refType": "commit"
       },
       "options": {
         "activate": false
@@ -64,12 +55,20 @@
       "themeData": {
         "resource": "git:directory",
         "url": "https://github.com/mojimoji17/Bamero.git",
-        "ref": "main",
-        "path": "wp-content/themes/bamero-child"
+        "ref": "a3bc274199aae4b0277e474f290e044366668806",
+        "path": "wp-content/themes/bamero-child",
+        "refType": "commit"
       },
       "options": {
         "activate": true
       }
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
     }
+  ],
+  "plugins": [
+    "sqlite-database-integration"
   ]
 }
