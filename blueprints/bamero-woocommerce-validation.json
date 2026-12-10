@@ -24,9 +24,6 @@
     "blogdescription": "محیط موقت و ایزوله برای آزمون پوسته و ووکامرس",
     "permalink_structure": "/%postname%/",
     "woocommerce_currency": "IRR",
-    "woocommerce_onboarding_profile": {
-      "skipped": true
-    },
     "woocommerce_task_list_hidden": "yes",
     "woocommerce_show_marketplace_suggestions": "no",
     "woocommerce_allow_tracking": "no",
