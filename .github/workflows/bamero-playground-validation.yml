@@ -1,0 +1,94 @@
+name: Bamero Playground validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "blueprints/bamero-woocommerce-validation.json"
+      - "scripts/bamero-playground-smoke.mjs"
+      - ".github/workflows/bamero-playground-validation.yml"
+      - ".codex/skills/wp-playground/**"
+      - ".codex/skills/blueprint/**"
+  push:
+    branches:
+      - feat/bamero-playground-validation
+    paths:
+      - "blueprints/bamero-woocommerce-validation.json"
+      - "scripts/bamero-playground-smoke.mjs"
+      - ".github/workflows/bamero-playground-validation.yml"
+      - ".codex/skills/wp-playground/**"
+      - ".codex/skills/blueprint/**"
+
+permissions: {}
+
+jobs:
+  bamero-playground:
+    name: WordPress runtime + RTL browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate Blueprint JSON
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('blueprints/bamero-woocommerce-validation.json', 'utf8')); console.log('Blueprint JSON parsed successfully')"
+
+      - name: Install Playwright in an isolated temporary directory
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --package-lock=false playwright@1.61.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Start disposable WordPress Playground
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes @wp-playground/cli@3.1.67 server --blueprint=blueprints/bamero-woocommerce-validation.json --port=9400 --verbosity=debug > "$RUNNER_TEMP/bamero-playground.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/bamero-playground.pid"
+          for attempt in $(seq 1 180); do
+            if curl --fail --silent http://127.0.0.1:9400/shop/ >/dev/null; then
+              echo "WordPress Playground is responding."
+              exit 0
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/bamero-playground.pid")" 2>/dev/null; then
+              cat "$RUNNER_TEMP/bamero-playground.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/bamero-playground.log"
+          echo "Timed out waiting for WordPress Playground."
+          exit 1
+
+      - name: Verify storefront, WooCommerce routes, Persian RTL and responsive layouts
+        run: node scripts/bamero-playground-smoke.mjs
+        env:
+          PLAYGROUND_URL: http://127.0.0.1:9400
+          PLAYWRIGHT_OUTPUT_DIR: artifacts/bamero-playground
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+
+      - name: Upload browser evidence and runtime log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bamero-playground-evidence
+          path: |
+            artifacts/bamero-playground/
+            ${{ runner.temp }}/bamero-playground.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stop disposable Playground process
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/bamero-playground.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/bamero-playground.pid")" 2>/dev/null || true
+          fi

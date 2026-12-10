@@ -1,0 +1,109 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Bamero — disposable WooCommerce validation",
+    "description": "Isolated WordPress Playground environment for validating the Bamero Block Theme, child theme, WooCommerce integration, and Zibal gateway bootstrap. No live payment credentials or transactions.",
+    "author": "mojimoji17",
+    "categories": [
+      "woocommerce",
+      "testing",
+      "rtl"
+    ]
+  },
+  "landingPage": "/shop/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "siteOptions": {
+    "blogname": "بامرو — محیط آزمایشی",
+    "blogdescription": "محیط موقت و ایزوله برای آزمون پوسته و ووکامرس",
+    "permalink_structure": "/%postname%/",
+    "woocommerce_currency": "IRR",
+    "woocommerce_task_list_hidden": "yes",
+    "woocommerce_show_marketplace_suggestions": "no",
+    "woocommerce_allow_tracking": "no",
+    "blog_public": "0",
+    "WPLANG": "fa_IR"
+  },
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "411c2038b45abc28456481be58caf069e12dec38",
+        "refType": "commit",
+        "path": "wp-content/plugins/bamero-commerce"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "bamero-commerce"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "411c2038b45abc28456481be58caf069e12dec38",
+        "refType": "commit",
+        "path": "wp-content/plugins/bamero-zibal"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "bamero-zibal"
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "411c2038b45abc28456481be58caf069e12dec38",
+        "refType": "commit",
+        "path": "wp-content/themes/bamero"
+      },
+      "options": {
+        "activate": false,
+        "targetFolderName": "bamero"
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/mojimoji17/Bamero.git",
+        "ref": "411c2038b45abc28456481be58caf069e12dec38",
+        "refType": "commit",
+        "path": "wp-content/themes/bamero-child"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "bamero-child"
+      }
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nrequire_once ABSPATH . 'wp-admin/includes/plugin.php';\n\n// Explicitly persist the locale; the browser smoke test verifies the rendered HTML attribute.\nupdate_option( 'WPLANG', 'fa_IR' );\n\n$checks = array();\n$assert = static function ( bool $condition, string $message ) use ( &$checks ): void {\n    $checks[] = array( 'check' => $message, 'passed' => $condition );\n    if ( ! $condition ) {\n        throw new RuntimeException( 'Bamero Playground validation failed: ' . $message );\n    }\n};\n\n$assert( 'bamero' === get_template(), 'Bamero parent theme is active' );\n$assert( 'bamero-child' === get_stylesheet(), 'Bamero Child theme is active' );\n$assert( 'fa_IR' === get_locale(), 'Persian locale is active' );\n$assert( 'IRR' === get_option( 'woocommerce_currency' ), 'WooCommerce currency is IRR in disposable test site' );\n$assert( is_plugin_active( 'woocommerce/woocommerce.php' ), 'WooCommerce plugin is active' );\n$assert( is_plugin_active( 'bamero-commerce/bamero-commerce.php' ), 'Bamero Commerce plugin is active' );\n$assert( is_plugin_active( 'bamero-zibal/bamero-zibal.php' ), 'Bamero Zibal plugin is active' );\n$assert( class_exists( \\Bamero\\Zibal\\ZibalGateway::class ), 'Zibal gateway class loads in WordPress runtime' );\n\n$gateways = WC()->payment_gateways()->payment_gateways();\n$zibal_gateway = $gateways[ \\Bamero\\Zibal\\ZibalGateway::ID ] ?? null;\n$assert( $zibal_gateway instanceof \\Bamero\\Zibal\\ZibalGateway, 'Zibal gateway is registered with WooCommerce' );\n$assert( 'yes' !== $zibal_gateway->enabled, 'Zibal gateway remains disabled in the disposable test environment' );\n\n$pages = array(\n    'shop' => wc_get_page_id( 'shop' ),\n    'cart' => wc_get_page_id( 'cart' ),\n    'checkout' => wc_get_page_id( 'checkout' ),\n    'my-account' => wc_get_page_id( 'myaccount' ),\n);\nforeach ( $pages as $page_name => $page_id ) {\n    $assert( $page_id > 0 && 'publish' === get_post_status( $page_id ), 'WooCommerce ' . $page_name . ' page exists and is published' );\n}\n\n$category = get_term_by( 'slug', 'bamero-test-products', 'product_cat' );\nif ( ! $category ) {\n    $category = wp_insert_term( 'محصولات آزمایشی بامرو', 'product_cat', array( 'slug' => 'bamero-test-products' ) );\n    if ( is_wp_error( $category ) ) {\n        throw new RuntimeException( 'Could not create the disposable test product category.' );\n    }\n    $category_id = (int) $category['term_id'];\n} else {\n    $category_id = (int) $category->term_id;\n}\n\n$products = array(\n    array( 'چسب همه‌کاره آزمایشی', '125000', 'محصول آزمایشی برای بررسی کارت محصول و سبد خرید.' ),\n    array( 'رنگ اکریلیک آزمایشی', '245000', 'محصول آزمایشی برای بررسی صفحه جزئیات محصول.' ),\n    array( 'ابزار نقاشی آزمایشی', '89000', 'محصول آزمایشی برای بررسی فهرست و جست‌وجو.' ),\n    array( 'ملزومات ساختمانی آزمایشی', '315000', 'محصول آزمایشی برای بررسی نمایش قیمت و موجودی.' ),\n);\n$product_ids = array();\nforeach ( $products as $index => $item ) {\n    $product = new WC_Product_Simple();\n    $product->set_name( $item[0] );\n    $product->set_slug( 'bamero-playground-product-' . ( $index + 1 ) );\n    $product->set_regular_price( $item[1] );\n    $product->set_description( $item[2] );\n    $product->set_short_description( $item[2] );\n    $product->set_status( 'publish' );\n    $product->set_catalog_visibility( 'visible' );\n    $product->set_manage_stock( true );\n    $product->set_stock_quantity( 25 );\n    $product->set_category_ids( array( $category_id ) );\n    $product_ids[] = $product->save();\n}\n$assert( 4 === count( array_filter( $product_ids ) ), 'Four disposable WooCommerce products created through Woo CRUD' );\n$assert( 4 === count( wc_get_products( array( 'limit' => -1, 'status' => 'publish', 'return' => 'ids' ) ) ), 'Four published test products are queryable' );\n\n$report = array(\n    'environment' => 'WordPress Playground disposable instance',\n    'theme' => array( 'parent' => get_template(), 'child' => get_stylesheet() ),\n    'locale' => get_locale(),\n    'woocommerce_version' => defined( 'WC_VERSION' ) ? WC_VERSION : null,\n    'currency' => get_option( 'woocommerce_currency' ),\n    'pages' => $pages,\n    'products' => $product_ids,\n    'checks' => $checks,\n    'payment_credentials_configured' => false,\n    'live_payment_attempted' => false,\n);\nupdate_option( 'bamero_playground_validation_report', $report, false );\necho wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );\n"
+    }
+  ]
+}
