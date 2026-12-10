@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH ?? 'playwright');
 
 const baseURL = process.env.PLAYGROUND_URL ?? 'http://127.0.0.1:9400';
 const outputDir = process.env.PLAYWRIGHT_OUTPUT_DIR ?? 'artifacts/bamero-playground';
