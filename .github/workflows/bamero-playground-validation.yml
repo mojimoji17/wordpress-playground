@@ -38,7 +38,8 @@ jobs:
           node-version: "24"
 
       - name: Validate Blueprint JSON
-        run: node -e "JSON.parse(require('node:fs').readFileSync('blueprints/bamero-woocommerce-validation.json', 'utf8')); console.log('Blueprint JSON: valid')"
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('blueprints/bamero-woocommerce-validation.json', 'utf8')); console.log('Blueprint JSON parsed successfully')"
 
       - name: Install Playwright in an isolated temporary directory
         run: |
