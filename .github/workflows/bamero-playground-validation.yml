@@ -40,19 +40,16 @@ jobs:
       - name: Validate Blueprint JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('blueprints/bamero-woocommerce-validation.json', 'utf8')); console.log('Blueprint JSON: valid')"
 
-      - name: Install pinned WordPress Playground CLI
-        run: npm install --global @wp-playground/cli@3.1.67
-
-      - name: Install Playwright and Chromium
+      - name: Install Playwright in an isolated temporary directory
         run: |
-          npm install --no-save --package-lock=false playwright@1.61.0
-          npx playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --package-lock=false playwright@1.61.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
 
       - name: Start disposable WordPress Playground
         shell: bash
         run: |
           set -euo pipefail
-          wp-playground server --blueprint=blueprints/bamero-woocommerce-validation.json --port=9400 --verbosity=debug > "$RUNNER_TEMP/bamero-playground.log" 2>&1 &
+          npx --yes @wp-playground/cli@3.1.67 server --blueprint=blueprints/bamero-woocommerce-validation.json --port=9400 --verbosity=debug > "$RUNNER_TEMP/bamero-playground.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/bamero-playground.pid"
           for attempt in $(seq 1 180); do
             if curl --fail --silent http://127.0.0.1:9400/shop/ >/dev/null; then
@@ -74,6 +71,7 @@ jobs:
         env:
           PLAYGROUND_URL: http://127.0.0.1:9400
           PLAYWRIGHT_OUTPUT_DIR: artifacts/bamero-playground
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
 
       - name: Upload browser evidence and runtime log
         if: always()
