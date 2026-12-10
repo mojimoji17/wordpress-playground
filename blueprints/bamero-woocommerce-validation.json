@@ -27,7 +27,8 @@
     "woocommerce_task_list_hidden": "yes",
     "woocommerce_show_marketplace_suggestions": "no",
     "woocommerce_allow_tracking": "no",
-    "blog_public": "0"
+    "blog_public": "0",
+    "WPLANG": "fa_IR"
   },
   "steps": [
     {
