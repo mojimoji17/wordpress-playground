@@ -42,6 +42,8 @@ try {
 				scrollWidth: document.documentElement.scrollWidth,
 			}));
 
+			console.log(`DIAGNOSTIC ${viewport.name} ${route.name}: ${JSON.stringify({ ...documentState, htmlStart: (await page.locator('html').evaluate((element) => element.outerHTML.slice(0, 500))) })}`);
+
 			assert.match(documentState.lang.toLowerCase(), /^fa(?:-|_)/, 'Document language is Persian');
 			assert.equal(documentState.dir, 'rtl', 'Document direction is RTL');
 			assert.ok(
