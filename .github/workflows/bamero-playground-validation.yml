@@ -1,6 +1,7 @@
 name: Bamero Playground validation
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "blueprints/bamero-woocommerce-validation.json"
@@ -35,7 +36,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: npm
 
       - name: Validate Blueprint JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('blueprints/bamero-woocommerce-validation.json', 'utf8')); console.log('Blueprint JSON: valid')"
